@@ -1,0 +1,136 @@
+-- ==========================================================
+-- BlockSpin Auto Farm (Keyless) | Developed by: A_1g
+-- Executor: Delta | Config: DIBUConfig
+-- ==========================================================
+
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+getgenv().DIBUConfig = getgenv().DIBUConfig or {
+    AutoFarm         = true,
+    JobMode          = "fishing",
+    BrokeFallbackJob = "janitor",
+    Farming          = false,
+    StaminaFarm      = true,
+    AutoDeposit      = true,
+    DepositThreshold = 200,
+    AntiKill         = true,
+    AutoRespawn      = true,
+    FpsBoostExtreme  = true,
+    FpsCap           = 60,
+}
+
+pcall(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Yuhxi/Dibu-01/main/Dibu-lab"))()
+end)
+
+if CoreGui:FindFirstChild("A_1g_BlockSpinFarmUI") then
+    CoreGui.A_1g_BlockSpinFarmUI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "A_1g_BlockSpinFarmUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 315, 0, 275)
+MainFrame.Position = UDim2.new(0.5, -157.5, 0.35, -137.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 14)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 14)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(168, 85, 247)
+MainStroke.Thickness = 1.8
+MainStroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 48)
+Title.BackgroundColor3 = Color3.fromRGB(18, 14, 26)
+Title.Text = "⚡ A_1g | BLOCKSPIN KEYLESS FARM ⚡"
+Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+Title.TextSize = 14
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 14)
+TitleCorner.Parent = Title
+
+local function makeBtn(txt, yPos, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0.88, 0, 0, 42)
+    b.Position = UDim2.new(0.06, 0, 0, yPos)
+    b.BackgroundColor3 = Color3.fromRGB(24, 20, 34)
+    b.Text = txt
+    b.TextColor3 = Color3.fromRGB(248, 245, 255)
+    b.TextSize = 13
+    b.Font = Enum.Font.GothamSemibold
+    b.Parent = MainFrame
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 10)
+    c.Parent = b
+
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(120, 60, 200)
+    s.Thickness = 1.2
+    s.Parent = b
+
+    local state = false
+    b.MouseButton1Click:Connect(function()
+        state = not state
+        b.BackgroundColor3 = state and Color3.fromRGB(88, 28, 135) or Color3.fromRGB(24, 20, 34)
+        s.Color = state and Color3.fromRGB(255, 215, 0) or Color3.fromRGB(120, 60, 200)
+        cb(state, b)
+    end)
+    return b
+end
+
+local modes = { "fishing", "stocker", "cooking", "atm_swiper", "janitor" }
+local modeIdx = 1
+
+makeBtn("تبديل وظيفة الفارم: " .. modes[modeIdx], 64, function(_, btn)
+    modeIdx = (modeIdx % #modes) + 1
+    local chosen = modes[modeIdx]
+    getgenv().DIBUConfig.JobMode = chosen
+    btn.Text = "تبديل وظيفة الفارم: " .. chosen
+end)
+
+makeBtn("فارم تلقائي (AutoFarm): شغال ✅", 116, function(state, btn)
+    getgenv().DIBUConfig.AutoFarm = state
+    btn.Text = state and "فارم تلقائي (AutoFarm): شغال ✅" or "فارم تلقائي (AutoFarm): متوقف ❌"
+end)
+
+makeBtn("منع الطرد (Anti-AFK): متوقف", 168, function(state, btn)
+    btn.Text = state and "منع الطرد (Anti-AFK): شغال ✅" or "منع الطرد (Anti-AFK): متوقف"
+    if state then
+        LocalPlayer.Idled:Connect(function()
+            pcall(function()
+                VirtualUser:CaptureController()
+                VirtualUser:ClickButton2(Vector2.new(0, 0), Camera.CFrame)
+            end)
+        end)
+    end
+end)
+
+local Footer = Instance.new("TextLabel")
+Footer.Size = UDim2.new(1, 0, 0, 26)
+Footer.Position = UDim2.new(0, 0, 1, -30)
+Footer.BackgroundTransparency = 1
+Footer.Text = "A_1g | BlockSpin Delta Setup"
+Footer.TextColor3 = Color3.fromRGB(192, 132, 252)
+Footer.TextSize = 12
+Footer.Font = Enum.Font.GothamMedium
+Footer.Parent = MainFrame
